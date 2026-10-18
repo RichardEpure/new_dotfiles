@@ -46,6 +46,15 @@ local augroup = vim.api.nvim_create_augroup("opencode_commands", { clear = true 
 
 local default_timeout_ms = 120000
 
+---@return string
+local function get_executable()
+	-- Prefer native launchers over .cmd shims in paths containing spaces.
+	if vim.fn.has("win32") == 1 and vim.fn.executable("opencode.exe") == 1 then
+		return "opencode.exe"
+	end
+	return "opencode"
+end
+
 ---@param message string
 ---@param level? integer
 local function notify(message, level)
@@ -61,7 +70,7 @@ local function delete_session(session_id, cwd, opts)
 	end
 
 	vim.system(
-		{ "opencode", "session", "delete", session_id },
+		{ get_executable(), "session", "delete", session_id },
 		{ cwd = cwd, text = true },
 		vim.schedule_wrap(function(result)
 			if result.code == 0 then
@@ -82,7 +91,7 @@ local function delete_session_by_title(title, cwd, opts)
 	end
 
 	vim.system(
-		{ "opencode", "session", "list", "--format", "json", "--max-count", "50" },
+		{ get_executable(), "session", "list", "--format", "json", "--max-count", "50" },
 		{ cwd = cwd, text = true },
 		vim.schedule_wrap(function(result)
 			if result.code ~= 0 then
@@ -295,7 +304,8 @@ function M.generate(prompt, opts)
 		return false
 	end
 
-	if vim.fn.executable("opencode") ~= 1 then
+	local executable = get_executable()
+	if vim.fn.executable(executable) ~= 1 then
 		notify("opencode executable not found", vim.log.levels.ERROR)
 		return false
 	end
@@ -335,10 +345,12 @@ function M.generate(prompt, opts)
 
 	local ok, proc = pcall(
 		vim.system,
-		{ "opencode", "run", "--format", "json", "--title", session_title, prompt },
+		{ executable, "run", "--format", "json", "--title", session_title },
 		{
 			cwd = cwd,
 			text = true,
+			-- Windows batch launchers reject multiline arguments and limit their length.
+			stdin = prompt,
 			timeout = opts.timeout or default_timeout_ms,
 		},
 		vim.schedule_wrap(function(result)
