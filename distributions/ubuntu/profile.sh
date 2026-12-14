@@ -17,6 +17,7 @@ fi
 [ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"
 
 export EDITOR=nvim
+export COLORTERM=truecolor
 
 # Aliases
 alias fd="fdfind"

@@ -16,6 +16,7 @@ if (( $+commands[brew] )); then
 fi
 path=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.opencode/bin" $path)
 export EDITOR=nvim
+export COLORTERM=truecolor
 
 HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
 HISTSIZE=10000
