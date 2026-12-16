@@ -15,6 +15,30 @@ local function ensure_filetype(buf, filetype)
 	end
 end
 
+-- Rendering is buffer-local, but the editor and diff can show the same file.
+-- Remember the global setting only for buffers we disable, so a subsequent
+-- :RenderMarkdown disable still takes effect when we return to the editor.
+local function sync_markdown(win)
+	local markdown = package.loaded["render-markdown"]
+	local buf = vim.api.nvim_win_get_buf(win)
+	if not markdown or vim.bo[buf].filetype ~= "markdown" then
+		return
+	end
+
+	local previous = vim.b[buf].diffbandit_markdown_global
+	if vim.w[win].diffbandit_window then
+		if markdown.get(buf) then
+			vim.b[buf].diffbandit_markdown_global = markdown.get()
+			vim.api.nvim_win_call(win, markdown.buf_disable)
+		end
+	elseif previous ~= nil then
+		vim.b[buf].diffbandit_markdown_global = nil
+		if previous == markdown.get() then
+			vim.api.nvim_win_call(win, markdown.buf_enable)
+		end
+	end
+end
+
 -- The gutters are real splits. Entering one makes DiffBandit redirect focus
 -- on the next event-loop tick, even when we're moving away from the diff.
 local function map_focus(session, buf, key, target, mode)
@@ -61,6 +85,21 @@ local function setup_tabs()
 	local group = api.nvim_create_augroup("DiffBanditTabs", { clear = true })
 	local sessions = require("diffbandit.state").sessions
 	local last_editor
+
+	-- DiffBandit marks its windows after the initial BufWinEnter.
+	local function sync_tab()
+		for _, win in ipairs(api.nvim_tabpage_list_wins(0)) do
+			sync_markdown(win)
+		end
+	end
+	api.nvim_create_autocmd("User", { group = group, pattern = "DiffBanditSessionOpen", callback = sync_tab })
+	api.nvim_create_autocmd("TabEnter", { group = group, callback = sync_tab })
+	api.nvim_create_autocmd("BufWinEnter", {
+		group = group,
+		callback = function()
+			sync_markdown(api.nvim_get_current_win())
+		end,
+	})
 
 	-- Both side panels can be opened after the diff's mappings are installed.
 	api.nvim_create_autocmd("WinEnter", {
