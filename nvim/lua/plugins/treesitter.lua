@@ -66,17 +66,16 @@ return {
 				vim.keymap.set({ "n", "x", "o" }, "T", ts_repeat_move.builtin_T_expr, { expr = true })
 			end,
 		},
-		{
-
-			"daliusd/incr.nvim",
-			opts = {
-				incr_key = "g>",
-				decr_key = "g<",
-			},
-		},
 	},
 	config = function()
 		local ts = require("nvim-treesitter")
+
+		vim.keymap.set({ "n", "x" }, "g>", function()
+			vim.treesitter.select("parent", vim.v.count1)
+		end, { desc = "Expand syntax selection" })
+		vim.keymap.set("x", "g<", function()
+			vim.treesitter.select("child", vim.v.count1)
+		end, { desc = "Shrink syntax selection" })
 
 		local available = {}
 		for _, lang in ipairs(ts.get_available()) do

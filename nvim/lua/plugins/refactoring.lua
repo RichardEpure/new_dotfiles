@@ -1,123 +1,63 @@
+local function operator(key, mode, desc, action)
+	return { "<leader>r" .. key, action, mode = mode, desc = desc, expr = true }
+end
+
+local function inline(action)
+	return function()
+		for _, method in ipairs({ "textDocument/definition", "textDocument/references" }) do
+			if #vim.lsp.get_clients({ bufnr = 0, method = method }) == 0 then
+				vim.notify("Inlining requires an LSP with definitions and references", vim.log.levels.WARN)
+				return ""
+			end
+		end
+		return require("refactoring")[action]()
+	end
+end
+
+local function print_variable(location)
+	return function()
+		local motion = vim.fn.mode() == "n" and "iw" or ""
+		return require("refactoring.debug").print_var({ output_location = location }) .. motion
+	end
+end
+
 return {
 	"ThePrimeagen/refactoring.nvim",
-	dependencies = {
-		"nvim-lua/plenary.nvim",
-		"nvim-treesitter/nvim-treesitter",
-	},
+	dependencies = { "nvim-treesitter/nvim-treesitter-textobjects" },
 	keys = {
-		{
-			"<leader>re",
-			function()
-				require("refactoring").refactor("Extract Function")
-			end,
-			desc = "Extract Function",
-			mode = "x",
-		},
-		{
-			"<leader>rf",
-			function()
-				require("refactoring").refactor("Extract Function To File")
-			end,
-			desc = "Extract function to file",
-			mode = "x",
-		},
-		-- Extract function supports only visual mode
-		{
-			"<leader>re",
-			function()
-				require("refactoring").refactor("Extract Variable")
-			end,
-			desc = "Extract variable",
-			mode = "x",
-		},
-		-- Extract variable supports only visual mode
-		{
-			"<leader>rI",
-			function()
-				require("refactoring").refactor("Inline Function")
-			end,
-			desc = "Inline function",
-		},
-		-- Inline func supports only normal
-		{
-			"<leader>ri",
-			function()
-				require("refactoring").refactor("Inline Variable")
-			end,
-			desc = "Inline variable",
-			mode = { "n", "x" },
-		},
-		-- Inline var supports both normal and visual mode
-
-		{
-			"<leader>rb",
-			function()
-				require("refactoring").refactor("Extract Block")
-			end,
-			desc = "Extract block",
-		},
-		{
-			"<leader>rbf",
-			function()
-				require("refactoring").refactor("Extract Block To File")
-			end,
-			desc = "Extract block to file",
-		},
-		{
-			"<leader>rp",
-			function()
-				-- You can also use below = true here to to change the position of the printf
-				-- statement (or set two remaps for either one). This remap must be made in normal mode.
-				require("refactoring").debug.printf({ below = true })
-			end,
-			desc = "Print variable (insert below)",
-		},
-		{
-			"<leader>rP",
-			function()
-				require("refactoring").debug.printf({ below = false })
-			end,
-			desc = "Print variable (insert above)",
-		},
-		{
-			"<leader>rv",
-			function()
-				require("refactoring").debug.print_var({ below = true })
-			end,
-			desc = "Print variable (insert below)",
-			mode = { "n", "x" },
-		},
-		{
-			"<leader>rV",
-			function()
-				require("refactoring").debug.print_var({ below = false })
-			end,
-			desc = "Print variable (insert above)",
-			mode = { "n", "x" },
-		},
-		{
-			"<leader>rc",
-			function()
-				require("refactoring").debug.cleanup({})
-			end,
-			desc = "Refactor cleanup",
-		},
-		-- {
-		-- 	"<leader>rr",
-		-- 	function()
-		-- 		if vim.g.vscode == nil then
-		-- 			require("telescope").extensions.refactoring.refactors()
-		-- 		end
-		-- 	end,
-		-- 	desc = "Refactor",
-		-- 	mode = { "n", "x" },
-		-- },
+		operator("e", { "n", "x" }, "Extract function", function()
+			return require("refactoring").extract_func()
+		end),
+		operator("f", { "n", "x" }, "Extract function to file", function()
+			return require("refactoring").extract_func_to_file()
+		end),
+		operator("E", { "n", "x" }, "Extract variable", function()
+			return require("refactoring").extract_var()
+		end),
+		operator("I", "n", "Inline function", inline("inline_func")),
+		operator("i", { "n", "x" }, "Inline variable", inline("inline_var")),
+		operator("b", "n", "Extract block", function()
+			return require("refactoring").extract_func() .. "<Plug>(RefactorBlock)"
+		end),
+		operator("bf", "n", "Extract block to file", function()
+			return require("refactoring").extract_func_to_file() .. "<Plug>(RefactorBlock)"
+		end),
+		operator("p", "n", "Print location below", function()
+			return require("refactoring.debug").print_loc({ output_location = "below" })
+		end),
+		operator("P", "n", "Print location above", function()
+			return require("refactoring.debug").print_loc({ output_location = "above" })
+		end),
+		operator("v", { "n", "x" }, "Print variable below", print_variable("below")),
+		operator("V", { "n", "x" }, "Print variable above", print_variable("above")),
+		operator("c", { "n", "x" }, "Remove debug prints", function()
+			local selection = vim.fn.mode() == "n" and "ggVG" or ""
+			return selection .. require("refactoring.debug").cleanup({ restore_view = true })
+		end),
 	},
 	config = function()
-		require("refactoring").setup()
-
-		-- if vim.g.vscode == nil then
-		-- 	require("telescope").load_extension("refactoring")
-		-- end
+		vim.keymap.set("o", "<Plug>(RefactorBlock)", function()
+			require("nvim-treesitter-textobjects.select").select_textobject("@block.inner", "textobjects")
+		end)
 	end,
 }
