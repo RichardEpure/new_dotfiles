@@ -6,42 +6,18 @@ return {
 	dependencies = {
 		{ "mason-org/mason.nvim" },
 		{ "mason-org/mason-lspconfig.nvim" },
-		{ "folke/neodev.nvim" },
-		{ "folke/neoconf.nvim", enabled = false },
+		{ "folke/lazydev.nvim", ft = "lua", opts = {} },
 	},
 	config = function()
-		-- if vim.lsp.inlay_hint then
-		-- 	vim.lsp.inlay_hint.enable(true, { 0 })
-		-- end
-
-		if vim.lsp.inlay_hint then
-			vim.keymap.set("n", "<leader>jl", function()
-				if vim.lsp.inlay_hint.is_enabled() then
-					vim.lsp.inlay_hint.enable(false, { bufnr })
-				else
-					vim.lsp.inlay_hint.enable(true, { bufnr })
-				end
-			end, { desc = "Toggle inlay hints" })
-		end
-
-		-- Neoconf
-		-- require("neoconf").setup({})
-
-		local disabled_servers = {}
+		vim.keymap.set("n", "<leader>jl", function()
+			local filter = { bufnr = 0 }
+			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+		end, { desc = "Toggle inlay hints" })
 
 		require("mason").setup({})
 		require("mason-lspconfig").setup({
 			ensure_installed = { "lua_ls" },
-			automatic_enable = {
-				exclude = disabled_servers,
-			},
 		})
-
-		-- IMPORTANT: make sure to setup neodev BEFORE lspconfig
-		require("neodev").setup()
-
-		-- local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-		-- cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
 
 		local capabilities = require("blink.cmp").get_lsp_capabilities()
 		capabilities = vim.tbl_deep_extend("force", capabilities, {
@@ -57,7 +33,7 @@ return {
 			callback = function(event)
 				vim.keymap.set("n", "gl", function()
 					vim.diagnostic.open_float()
-				end)
+				end, { buf = event.buf, desc = "Show line diagnostics" })
 			end,
 		})
 
@@ -67,9 +43,6 @@ return {
 				Lua = {
 					diagnostics = {
 						globals = { "vim" },
-					},
-					workspace = {
-						library = vim.api.nvim_get_runtime_file("", true),
 					},
 					completion = {
 						callSnippet = "Replace",
@@ -97,7 +70,7 @@ return {
 			capabilities = capabilities,
 		})
 
-		vim.lsp.config("taplo", {
+		vim.lsp.config("tombi", {
 			capabilities = capabilities,
 		})
 
@@ -354,7 +327,7 @@ return {
 			end,
 		})
 
-		local pipe = vim.fn.has("linux") == 1 and "/tmp/godot.pipe" or [[\\.\pipe\godot.pipe]]
+		local pipe = vim.fn.has("win32") == 1 and [[\\.\pipe\godot.pipe]] or "/tmp/godot.pipe"
 		local pipe_error_reported = false
 		local pipe_autocmd
 		pipe_autocmd = vim.api.nvim_create_autocmd("FileType", {

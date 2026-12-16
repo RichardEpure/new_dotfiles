@@ -81,6 +81,11 @@ return {
 		-- elsewhere in your config, without redefining it, due to `opts_extend`
 		sources = {
 			providers = {
+				lazydev = {
+					name = "LazyDev",
+					module = "lazydev.integrations.blink",
+					score_offset = 100,
+				},
 				cmdline = {
 					override = {
 						get_completions = function(self, context, callback)
@@ -115,14 +120,12 @@ return {
 					}, node:type())
 				then
 					return {}
-				else
-					return {
-						"lsp",
-						"path",
-						"snippets",
-						"buffer",
-					}
 				end
+				local sources = { "lsp", "path", "snippets", "buffer" }
+				if vim.bo.filetype == "lua" then
+					table.insert(sources, "lazydev")
+				end
+				return sources
 			end,
 		},
 	},
