@@ -3,6 +3,7 @@ local is_neovim = require("config.utils").is_neovim
 return {
 	"sindrets/diffview.nvim",
 	enabled = is_neovim,
+	cond = false, -- Keep Diffview installed during the DiffBandit trial.
 	cmd = {
 		"DiffviewOpen",
 		"DiffviewClose",

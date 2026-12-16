@@ -4,9 +4,29 @@ return {
 	"folke/sidekick.nvim",
 	enabled = is_neovim,
 	lazy = false,
+	init = function()
+		-- DiffBandit can reuse a buffer that already has a suggestion on screen.
+		vim.api.nvim_create_autocmd("User", {
+			pattern = { "DiffBanditSessionOpen", "DiffBanditFileChanged" },
+			callback = function()
+				require("sidekick").clear()
+			end,
+		})
+		vim.api.nvim_create_autocmd("TabEnter", {
+			callback = function()
+				local diffbandit = package.loaded["diffbandit"]
+				if diffbandit and diffbandit.has_session() then
+					require("sidekick").clear()
+				end
+			end,
+		})
+	end,
 	opts = {
 		nes = {
-			enabled = true,
+			enabled = function(buf)
+				local diffbandit = package.loaded["diffbandit"]
+				return not (diffbandit and diffbandit.is_running({ panel = true }) and diffbandit.owns_buffer(buf))
+			end,
 			diff = {
 				inline = "chars",
 			},

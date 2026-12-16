@@ -8,6 +8,7 @@
   "colortils.nvim": { "branch": "main", "commit": "948d4eddbd20c3e9eac79368dc50c7929d4fb823" },
   "conform.nvim": { "branch": "master", "commit": "d016443b1275c990cb7b278777e1129ee403191f" },
   "copilot.lua": { "branch": "master", "commit": "aef4a6a7a97df9bfc66bb3f2593d87aabdb3c79c" },
+  "diffbandit.nvim": { "branch": "main", "commit": "b9b06f5fe7eb3231c07c750c9dc814c96ed48f77" },
   "diffview.nvim": { "branch": "main", "commit": "4516612fe98ff56ae0415a259ff6361a89419b0a" },
   "flash.nvim": { "branch": "main", "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a" },
   "friendly-snippets": { "branch": "main", "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1" },
