@@ -63,7 +63,7 @@ return {
 		end)
 
 		-- If you want to exclude nodes whose end row is not current row
-		vim.keymap.set({ "n", "i" }, "<c-l>", function()
+		vim.keymap.set("i", "<c-l>", function()
 			require("clasp").wrap("next", function(nodes)
 				local n = {}
 				for _, node in ipairs(nodes) do
