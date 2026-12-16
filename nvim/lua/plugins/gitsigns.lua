@@ -31,16 +31,15 @@ return {
 				end)
 
 				-- Actions
-				map("n", "<leader>-", gitsigns.stage_hunk, { desc = "Stage hunk" })
+				map("n", "<leader>-", gitsigns.stage_hunk, { desc = "Stage or unstage hunk" })
 				map("n", "<leader>hr", gitsigns.reset_hunk, { desc = "Reset hunk" })
 				map("v", "<leader>-", function()
 					gitsigns.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-				end, { desc = "Stage hunk" })
+				end, { desc = "Stage or unstage selection" })
 				map("v", "<leader>hr", function()
 					gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
 				end, { desc = "Reset hunk" })
 				map("n", "<leader>ha", gitsigns.stage_buffer, { desc = "Stage buffer" })
-				map("n", "<leader>hu", gitsigns.undo_stage_hunk, { desc = "Undo stage hunk" })
 				map("n", "<leader>hR", gitsigns.reset_buffer, { desc = "Reset buffer" })
 				map("n", "<leader>hp", gitsigns.preview_hunk, { desc = "Preview hunk" })
 				map("n", "<leader>hb", function()
@@ -51,7 +50,7 @@ return {
 				map("n", "<leader>hD", function()
 					gitsigns.diffthis("~")
 				end, { desc = "Diff this" })
-				map("n", "<leader>htd", gitsigns.toggle_deleted, { desc = "Toggle deleted" })
+				map("n", "<leader>htd", gitsigns.preview_hunk_inline, { desc = "Preview hunk inline" })
 
 				-- Text object
 				map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>")

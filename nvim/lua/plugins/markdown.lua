@@ -15,7 +15,7 @@ return {
 	{
 		"iamcco/markdown-preview.nvim",
 		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-		build = "cd app && npm install",
+		build = "npm --prefix app install --no-save --package-lock=false",
 		init = function()
 			vim.g.mkdp_filetypes = { "markdown" }
 		end,

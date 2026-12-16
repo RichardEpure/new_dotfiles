@@ -39,7 +39,7 @@ return {
 				if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
 					return
 				end
-				return { timeout_ms = 500, lsp_fallback = true }
+				return { timeout_ms = 500, lsp_format = "fallback" }
 			end,
 		})
 
@@ -74,7 +74,7 @@ return {
 					["end"] = { args.line2, end_line:len() },
 				}
 			end
-			conform.format({ async = true, lsp_fallback = true, range = range })
+			conform.format({ async = true, lsp_format = "fallback", range = range })
 		end, { range = true })
 
 		vim.keymap.set({ "n", "x" }, "<C-f>", [[:Format<CR>]], { silent = true })

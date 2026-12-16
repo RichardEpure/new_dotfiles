@@ -14,4 +14,8 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-return require("lazy").setup("plugins")
+return require("lazy").setup("plugins", {
+	-- Lazy's packspec reader can't parse nvim-dap-view's pkg.json dependency list.
+	pkg = { sources = { "lazy" } },
+	rocks = { enabled = false },
+})

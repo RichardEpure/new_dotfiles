@@ -41,9 +41,6 @@ return {
 			filetypes = {
 				["*"] = true,
 			},
-			copilot_node_command = "node",
-			-- copilot_model = "gpt-5-mini",
-			server_opts_overrides = {},
 		})
 	end,
 }

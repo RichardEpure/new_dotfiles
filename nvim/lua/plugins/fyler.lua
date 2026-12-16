@@ -1,7 +1,7 @@
 local is_neovim = require("config.utils").is_neovim
 
 return {
-	"A7Lavinraj/fyler.nvim",
+	"FylerOrg/fyler.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 	enabled = is_neovim,
 	lazy = false,

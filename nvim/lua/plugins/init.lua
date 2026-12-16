@@ -71,12 +71,12 @@ return {
 		enabled = is_neovim,
 	},
 	{
-		"echasnovski/mini.splitjoin",
+		"nvim-mini/mini.splitjoin",
 		version = "*",
 		opts = true,
 	},
 	{
-		"echasnovski/mini.ai",
+		"nvim-mini/mini.ai",
 		version = false,
 		opts = {
 			mappings = {

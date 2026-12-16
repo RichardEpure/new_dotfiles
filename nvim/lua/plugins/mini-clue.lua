@@ -1,7 +1,7 @@
 local is_neovim = require("config.utils").is_neovim
 
 return {
-	"echasnovski/mini.clue",
+	"nvim-mini/mini.clue",
 	version = false,
 	enabled = is_neovim,
 	config = function()
