@@ -21,11 +21,10 @@ return {
 		},
 		"theHamsta/nvim-dap-virtual-text",
 		"leoluz/nvim-dap-go",
-		"mxsdev/nvim-dap-vscode-js",
 		{
 			"microsoft/vscode-js-debug",
 			version = "1.x",
-			build = "npm install --ignore-scripts && npx gulp vsDebugServerBundle && rm -rf out && mv dist out",
+			build = { "npm ci --ignore-scripts", "npx gulp dapDebugServer" },
 		},
 	},
 	keys = {
@@ -103,11 +102,49 @@ return {
 
 		local dap = require("dap")
 
-		-- JS & TS
-		require("dap-vscode-js").setup({
-			debugger_path = vim.fn.stdpath("data") .. "/lazy/vscode-js-debug",
-			adapters = { "pwa-node", "pwa-chrome", "pwa-msedge", "node-terminal", "pwa-extensionHost" },
-		})
+		local js_debug = vim.fn.stdpath("data") .. "/lazy/vscode-js-debug/dist/src/dapDebugServer.js"
+		local function js_adapter(callback, _, parent)
+			if parent then
+				callback(parent.adapter)
+				return
+			end
+
+			-- nvim-dap uses SIGHUP to stop server executables on Windows, which libuv rejects.
+			-- Own the job and let the server allocate a port shared by its child sessions.
+			local output = ""
+			local port
+			vim.fn.jobstart({ "node", js_debug, "0", "127.0.0.1" }, {
+				on_stdout = function(job, lines)
+					if port then
+						return
+					end
+					output = output .. table.concat(lines, "\n")
+					port = tonumber(output:match("listening at 127%.0%.0%.1:(%d+)%s"))
+					if port then
+						callback({ type = "server", host = "127.0.0.1", port = port, js_debug_job = job })
+					end
+				end,
+				on_exit = function()
+					if not port then
+						vim.notify(
+							"JavaScript debugger failed to start. Run :Lazy build vscode-js-debug",
+							vim.log.levels.ERROR
+						)
+					end
+				end,
+			})
+		end
+
+		dap.listeners.on_session.js_debug = function(_, session)
+			if session and not session.parent and session.adapter.js_debug_job then
+				session.on_close.js_debug = vim.schedule_wrap(function()
+					vim.fn.jobstop(session.adapter.js_debug_job)
+				end)
+			end
+		end
+		for _, adapter in ipairs({ "pwa-node", "pwa-chrome", "pwa-msedge", "node-terminal", "pwa-extensionHost" }) do
+			dap.adapters[adapter] = js_adapter
+		end
 
 		for _, language in ipairs({ "typescript", "javascript", "vue" }) do
 			dap.configurations[language] = {
@@ -115,7 +152,6 @@ return {
 				-- `--inspect` for longrunning tasks or `--inspect-brk` for short tasks
 				-- npm script -> `node --inspect-brk ./node_modules/.bin/vite dev`
 				{
-					-- use nvim-dap-vscode-js's pwa-node debug adapter
 					type = "pwa-node",
 					-- attach to an already running node process with --inspect flag
 					-- default port: 9222
@@ -151,7 +187,6 @@ return {
 				-- only if language is javascript, offer this debug action
 				language == "javascript"
 						and {
-							-- use nvim-dap-vscode-js's pwa-node debug adapter
 							type = "pwa-node",
 							-- launch a new process to attach the debugger to
 							request = "launch",
