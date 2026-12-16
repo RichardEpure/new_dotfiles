@@ -245,8 +245,8 @@ else
 	vim.api.nvim_create_autocmd("FileType", {
 		pattern = { "markdown", "typst" },
 		callback = function(event)
-			vim.keymap.set({ "n", "v" }, "j", "gj", { buffer = event.buf })
-			vim.keymap.set({ "n", "v" }, "k", "gk", { buffer = event.buf })
+			vim.keymap.set({ "n", "v" }, "j", "gj", { buf = event.buf })
+			vim.keymap.set({ "n", "v" }, "k", "gk", { buf = event.buf })
 		end,
 	})
 

@@ -262,7 +262,7 @@ local function open(task)
 	vim.bo.modifiable = false
 	vim.bo.filetype = "log"
 	mux.output_keymaps()
-	vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = true, desc = "Close task output" })
+	vim.keymap.set("n", "q", "<cmd>close<CR>", { buf = 0, desc = "Close task output" })
 	vim.cmd("normal! G")
 end
 

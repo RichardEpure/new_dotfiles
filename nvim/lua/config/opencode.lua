@@ -329,7 +329,7 @@ function M.generate(prompt, opts)
 
 	job.autocmd = vim.api.nvim_create_autocmd({ "BufDelete", "BufWipeout" }, {
 		group = augroup,
-		buffer = bufnr,
+		buf = bufnr,
 		desc = "Stop OpenCode generation",
 		once = true,
 		callback = function()

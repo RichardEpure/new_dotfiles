@@ -169,7 +169,7 @@ local function attach(session, target)
 				vim.b[t.bufnr].mux_session = session
 				vim.keymap.set("n", "q", function()
 					t:close()
-				end, { buffer = t.bufnr, desc = "Hide mux viewer" })
+				end, { buf = t.bufnr, desc = "Hide mux viewer" })
 				vim.cmd("startinsert!")
 			end,
 			on_exit = function(t, _, code)
@@ -459,7 +459,7 @@ function M.output_keymaps()
 				vim.api.nvim_win_close(output, false)
 				vim.api.nvim_set_current_win(destination)
 			end),
-			{ buffer = true, desc = "Open file and close output" }
+			{ buf = 0, desc = "Open file and close output" }
 		)
 	end
 end
@@ -480,7 +480,7 @@ local function capture_history(item)
 	vim.bo.modifiable = false
 	vim.bo.filetype = "log"
 	M.output_keymaps()
-	vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = true, desc = "Close history snapshot" })
+	vim.keymap.set("n", "q", "<cmd>close<CR>", { buf = 0, desc = "Close history snapshot" })
 	vim.cmd("normal! G")
 	last_history = item
 end

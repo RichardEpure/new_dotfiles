@@ -121,7 +121,7 @@ Requirements:
 
 				vim.keymap.set("n", "<leader>gm", function()
 					generate_commit_message(event.buf)
-				end, { buffer = event.buf, desc = "Generate commit message" })
+				end, { buf = event.buf, desc = "Generate commit message" })
 			end,
 		})
 	end,

@@ -242,7 +242,7 @@ return {
 		vim.lsp.config("rust_analyzer", {
 			capabilities = capabilities,
 			root_dir = function(bufnr, on_dir)
-				if vim.uri_from_bufnr(bufnr):match("^file://") then
+				if vim.uri.from_buf(bufnr):match("^file://") then
 					rust_analyzer_root_dir(bufnr, on_dir)
 				end
 			end,
@@ -322,6 +322,7 @@ return {
 			capabilities = capabilities,
 		})
 
+		local daily_group = vim.api.nvim_create_augroup("markdown_oxide_daily", { clear = true })
 		vim.lsp.config("markdown_oxide", {
 			capabilities = vim.tbl_deep_extend("force", capabilities, {
 				workspace = {
@@ -331,13 +332,25 @@ return {
 				},
 			}),
 			on_attach = function(client, buffer)
-				-- setup Markdown Oxide daily note commands
-				if client.name == "markdown_oxide" then
-					vim.api.nvim_create_user_command("Daily", function(args)
-						local input = args.args
-						vim.lsp.buf.execute_command({ command = "jump", arguments = { input } })
-					end, { desc = "Open daily note", nargs = "*" })
-				end
+				vim.api.nvim_buf_create_user_command(buffer, "Daily", function(args)
+					client:exec_cmd({
+						title = "Open daily note",
+						command = "jump",
+						arguments = { args.args ~= "" and args.args or "today" },
+					}, { bufnr = buffer })
+				end, { desc = "Open daily note", nargs = "*" })
+
+				vim.api.nvim_clear_autocmds({ group = daily_group, buf = buffer })
+				vim.api.nvim_create_autocmd("LspDetach", {
+					group = daily_group,
+					buf = buffer,
+					callback = function(event)
+						if event.data.client_id == client.id then
+							vim.api.nvim_buf_del_user_command(buffer, "Daily")
+							return true
+						end
+					end,
+				})
 			end,
 		})
 
