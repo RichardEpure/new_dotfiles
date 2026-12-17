@@ -3,6 +3,32 @@ local is_neovim = require("config.utils").is_neovim
 -- DiffBandit needs the expanded key to restore the buffer's Gitsigns mapping.
 local toggle_stage = vim.g.mapleader .. "-"
 
+local function compare_branch()
+	local root, err = require("diffbandit.git").root()
+	if not root then
+		return vim.notify(err, vim.log.levels.WARN)
+	end
+	require("snacks").picker.git_branches({
+		title = "Compare working tree against",
+		cwd = root,
+		all = true,
+		win = { input = { keys = { ["<c-a>"] = false, ["<c-x>"] = false } } },
+		transform = function(item)
+			return not item.current
+		end,
+		confirm = function(picker, item)
+			picker:close()
+			if item and item.branch then
+				-- One ref compares the editable working tree against the merge base.
+				local _, open_err = require("diffbandit").launch({ "compare", item.branch }, { cwd = root })
+				if open_err then
+					vim.notify(open_err, vim.log.levels.WARN)
+				end
+			end
+		end,
+	})
+end
+
 -- DiffBandit scans every LSP config on both WinEnter and BufEnter. Let
 -- Neovim's FileType handlers attach enabled servers to editable panes instead.
 local function ensure_filetype(buf, filetype)
@@ -197,6 +223,8 @@ return {
 	keys = {
 		{ "<leader>gdo", "<cmd>DiffBandit git<CR>", desc = "Open Git diff", silent = true },
 		{ "<leader>gdh", "<cmd>DiffBandit log<CR>", desc = "Git history", silent = true },
+		{ "<leader>gdb", compare_branch, desc = "Compare against branch" },
+		{ "<leader>gdp", "<cmd>DiffBandit pr<CR>", desc = "Browse GitHub pull requests", silent = true },
 	},
 	opts = {
 		navigation = { open_file_cmd = "DiffBanditEdit" },
